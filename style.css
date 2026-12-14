@@ -114,3 +114,19 @@ footer { color: var(--muted); font-size: .78rem; line-height: 1.5; padding: 8px 
 
 /* NEW: prominent distance readout */
 #distanceToDest { color: var(--accent); }
+
+/* NONMARIS COMPUTER VISION PANEL */
+.vision-status-wrap { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:.88rem; }
+.vision-layout { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(220px, 1fr); gap:18px; align-items:stretch; }
+.vision-video-wrap { position:relative; min-height:260px; background:#050b14; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+#visionFeed { display:block; width:100%; min-height:260px; max-height:520px; object-fit:contain; }
+.vision-video-hint { position:absolute; left:12px; right:12px; bottom:12px; padding:8px 10px; border-radius:8px; background:#0b1220cc; color:var(--muted); font-size:.8rem; text-align:center; pointer-events:none; }
+.vision-summary { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:16px; }
+.vision-total { padding-bottom:12px; border-bottom:1px solid var(--line); }
+.vision-total strong { display:block; font-size:2rem; color:var(--accent); }
+.vision-count-row { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); }
+.vision-count-row span { color:var(--muted); }
+.vision-last { display:flex; flex-direction:column; gap:4px; padding-top:12px; }
+.vision-last strong { overflow-wrap:anywhere; font-size:.9rem; }
+.vision-footnote { margin-top:12px; }
+@media (max-width:760px) { .vision-layout { grid-template-columns:1fr; } .vision-video-wrap, #visionFeed { min-height:210px; } }
