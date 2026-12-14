@@ -31,9 +31,9 @@
   <main class="container">
     <header class="topbar">
       <div>
-        <p class="eyebrow">ESP8266 • MQTT • GPS • COMPASS • WATER QUALITY</p>
-        <h1>Phone GPS Monitor</h1>
-        <p class="subtitle">Live phone location, miniature compass, and microcontroller connection</p>
+        <p class="eyebrow">ESP8266 • MQTT • GPS • COMPASS</p>
+        <h1>NoMaris Control Dashboard</h1>
+        <p class="subtitle">Laptop monitoring station • phone GPS and compass • ESP8266 • AI waste detection</p>
       </div>
       <div class="status-wrap">
         <span class="dot" id="mqttDot"></span>
@@ -43,15 +43,11 @@
 
     <section class="actions panel">
       <div>
-        <h2>GPS tracking</h2>
-        <p id="gpsStatus" class="muted">GPS tracking is stopped.</p>
-        <p id="compassStatus" class="muted">Compass: not started. Tap Enable Compass (iPhone needs permission).</p>
+        <h2>Phone GPS and compass feed</h2>
+        <p id="gpsStatus" class="muted">Waiting for the phone. Open the NoMaris phone website and press Start GPS.</p>
+        <p id="compassStatus" class="muted">Compass: waiting for heading from the phone.</p>
       </div>
-      <div class="button-row">
-        <button id="startBtn" class="primary">Start GPS</button>
-        <button id="stopBtn" class="secondary" disabled>Stop GPS</button>
-        <button id="compassBtn" class="secondary">Enable Compass</button>
-      </div>
+      <div class="status-wrap"><span class="dot" id="phoneFeedDot"></span><strong id="phoneFeedState">Waiting for phone</strong></div>
     </section>
 
     <!-- MINIATURE COMPASS -->
@@ -87,7 +83,6 @@
       <article class="metric panel"><span class="metric-label">Last GPS update</span><strong id="lastUpdate">—</strong></article>
       <article class="metric panel"><span class="metric-label">Distance to destination</span><strong id="distanceToDest2">—</strong></article>
     </section>
-    
 
     <section class="panel waypoint-panel">
       <div class="section-heading">
@@ -106,7 +101,7 @@
 
     <section class="panel map-panel">
       <div class="section-heading map-heading">
-        <div><h2>Phone location</h2><p class="muted">Blue marker = phone. Red marker = destination.</p></div>
+        <div><h2>NoMaris live location</h2><p class="muted">Blue marker = robot-mounted phone GPS. Red marker = selected destination.</p></div>
         <div class="map-actions">
           <button id="centerPhoneBtn" class="secondary small-button">📍 Center on Phone</button>
           <button id="centerDestBtn" class="secondary small-button">🎯 Center on Destination</button>
@@ -115,24 +110,6 @@
       </div>
       <div id="map" role="application" aria-label="Map showing phone GPS position" style="height:380px"></div>
     </section>
-
-    <!-- WATER QUALITY -->
-    <section class="panel">
-      <h2>💧 Water Quality <span class="pill" id="wqBand" style="background:#6b7280;color:#fff">WAITING</span></h2>
-      <p class="muted">Live from pH / turbidity / TDS sensors on the Arduino Uno. New reading every 5 seconds. Coloured dots on the map show where each reading was taken.</p>
-      <div class="grid" style="margin-top:10px">
-        <article class="metric panel"><span class="metric-label">pH</span><strong id="wqPH">—</strong><span class="muted">Good: 6.5 – 8.5</span></article>
-        <article class="metric panel"><span class="metric-label">Turbidity</span><strong id="wqTurb">—</strong><span class="muted">Clear: &lt; 50 NTU</span></article>
-        <article class="metric panel"><span class="metric-label">Total Dissolved Solids</span><strong id="wqTDS">—</strong><span class="muted">Fresh: &lt; 500 ppm</span></article>
-        <article class="metric panel"><span class="metric-label">Last water reading</span><strong id="wqTime">—</strong></article>
-      </div>
-      <p class="muted" style="margin-top:8px">⚠️ Guide bands only — pH especially needs calibration with buffer solutions (see Arduino code) before you trust the numbers. Keep probes submerged and clean between tests.</p>
-      <div class="section-heading" style="margin-top:14px"><div><h3>Water quality history</h3><p class="muted">Most recent 20 readings, with robot position at time of reading.</p></div>
-      <button id="clearWQBtn" class="secondary small-button">Clear history</button></div>
-      <div class="table-wrap"><table><thead><tr><th>Time</th><th>pH</th><th>Turbidity (NTU)</th><th>TDS (ppm)</th><th>Robot position</th><th>Quality</th></tr></thead>
-      <tbody id="wqHistory"><tr><td colspan="6" class="empty">No readings yet.</td></tr></tbody></table></div>
-    </section>
-
 
     <section class="grid lower-grid">
       <article class="panel"><h2>ESP8266 status</h2>
@@ -147,8 +124,35 @@
       </article>
     </section>
 
+
+    <!-- NONMARIS COMPUTER VISION -->
+    <section class="panel vision-panel">
+      <div class="section-heading">
+        <div>
+          <h2>AI Waste Detection</h2>
+          <p class="muted">Live camera feed and YOLO detections from the NoMaris vision system.</p>
+        </div>
+        <div class="vision-status-wrap"><span class="dot offline" id="visionDot"></span><strong id="visionStatus">Vision system offline</strong></div>
+      </div>
+      <div class="vision-layout">
+        <div class="vision-video-wrap">
+          <img id="visionFeed" alt="NoMaris annotated live camera feed" />
+          <div class="vision-video-hint" id="visionFeedHint">Waiting for the laptop vision service. Live video is shown on the laptop dashboard.</div>
+        </div>
+        <div class="vision-summary">
+          <div class="vision-total"><span class="metric-label">Objects in latest frame</span><strong id="visionTotal">0</strong></div>
+          <div class="vision-count-row"><span>Bottle</span><strong id="countBottle">0</strong></div>
+          <div class="vision-count-row"><span>Nylon waste</span><strong id="countNylon">0</strong></div>
+          <div class="vision-count-row"><span>Leaf</span><strong id="countLeaf">0</strong></div>
+          <div class="vision-last"><span class="metric-label">Latest detection</span><strong id="visionLatest">Waiting for detections</strong></div>
+          <div class="vision-last"><span class="metric-label">Last update</span><strong id="visionUpdated">—</strong></div>
+        </div>
+      </div>
+      <p class="small muted vision-footnote">Video is streamed directly from the laptop. MQTT carries detection summaries only.</p>
+    </section>
+
     <section class="panel">
-      <div class="section-heading"><div><h2>Recent GPS readings</h2><p class="muted">Most recent 10 readings received by this webpage.</p></div>
+      <div class="section-heading"><div><h2>Recent GPS readings</h2><p class="muted">Most recent 10 GPS readings received from the phone.</p></div>
       <button id="clearBtn" class="secondary small-button">Clear history</button></div>
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th></tr></thead>
       <tbody id="history"><tr><td colspan="4" class="empty">No readings yet.</td></tr></tbody></table></div>
@@ -157,6 +161,6 @@
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=local1"></script>
 </body>
 </html>
