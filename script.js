@@ -12,7 +12,6 @@ const STATUS_TOPIC = `${BASE}/status`;
 const NAV_TOPIC = `${BASE}/nav`; // compass turn instruction
 const VISION_DETECTIONS_TOPIC = `${BASE}/vision/detections`;
 const VISION_STATUS_TOPIC = `${BASE}/vision/status`;
-const IS_LOCAL_MONITOR = true; // Laptop receives phone heading; phone remains responsible for publishing NAV.
 
 let mqttClient = null, watchId = null, map = null, phoneMarker = null, destMarker = null, accuracyCircle = null;
 let currentLat = null, currentLon = null, currentAccuracy = null;
@@ -74,66 +73,19 @@ function connectMQTT() {
       try { updateVisionDetections(JSON.parse(payload.toString())); } catch(e) { console.warn("Invalid vision MQTT message", e); }
     }
     if (topic === LOCATION_TOPIC && watchId === null) {
-      try {
-        const gps = JSON.parse(payload.toString());
-        const lat = Number(gps.latitude), lon = Number(gps.longitude);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) {
-          const incomingHeading = Number(gps.heading);
-          if (gps.headingAbsolute === true && Number.isFinite(incomingHeading)) {
-            compassHeading = smoothHeading(compassHeading, norm360(incomingHeading));
-            compassSource = gps.headingSource || "Phone compass";
-          } else if (Number.isFinite(incomingHeading) && /GPS/i.test(String(gps.headingSource || ""))) {
-            gpsHeading = norm360(incomingHeading);
-          }
-          updatePosition(lat, lon, Number(gps.accuracy));
-          const dot = $("phoneFeedDot"), state = $("phoneFeedState");
-          if (dot) dot.className = "dot online";
-          if (state) state.textContent = "Phone connected";
-          if ($("gpsStatus")) $("gpsStatus").textContent = "Receiving live coordinates from the phone over MQTT.";
-          if ($("compassStatus")) $("compassStatus").textContent = compassHeading !== null ? `Compass: ${compassSource} — ${compassHeading.toFixed(1)}°` : "Compass: waiting for a valid phone heading.";
-        }
-      } catch(e) { console.warn("Invalid phone GPS message", e); }
+      try { const gps = JSON.parse(payload.toString());
+        if (Number.isFinite(Number(gps.latitude))) updatePosition(Number(gps.latitude), Number(gps.longitude), Number(gps.accuracy));
+      } catch(e) {}
     }
     if (topic === DESTINATION_TOPIC) {
-      try {
-        const raw = payload.toString();
-        if (!raw) {
-          destLat = null; destLon = null;
-          if (destMarker && map) { map.removeLayer(destMarker); destMarker = null; }
-          updateDestinationReadout(); updateCompass();
-        } else {
-          const d = JSON.parse(raw);
-          if (Number.isFinite(Number(d.latitude)) && Number.isFinite(Number(d.longitude))) { destLat = Number(d.latitude); destLon = Number(d.longitude); drawDestinationMarker(destLat, destLon); updateDestinationReadout(); updateCompass(); }
-        }
-      } catch(e) { console.warn("Invalid destination message", e); }
+      try { const d = JSON.parse(payload.toString());
+        if (Number.isFinite(Number(d.latitude))) { destLat = Number(d.latitude); destLon = Number(d.longitude); drawDestinationMarker(destLat, destLon); updateDestinationReadout(); updateCompass(); }
+      } catch(e) {}
     }
   });
 }
 
 // ---------- Computer vision dashboard ----------
-// GitHub Pages stays the dashboard on both devices. The laptop alone connects
-// to its local vision service for video; the phone continues to show MQTT counts.
-const LOCAL_VISION_URL = "http://127.0.0.1:8000";
-let localVisionAvailable = false;
-async function probeLocalVision() {
-  const image = $("visionFeed"), hint = $("visionFeedHint");
-  try {
-    const response = await fetch(`${LOCAL_VISION_URL}/api/vision`, {cache: "no-store", mode: "cors"});
-    if (!response.ok) throw new Error("Vision service unavailable");
-    const snapshot = await response.json();
-    if (!localVisionAvailable && image) image.src = `${LOCAL_VISION_URL}/video_feed`;
-    localVisionAvailable = true;
-    if (hint) hint.style.display = "none";
-    if (snapshot && snapshot.timestamp) updateVisionDetections(snapshot);
-  } catch (error) {
-    localVisionAvailable = false;
-    if (image) image.removeAttribute("src");
-    if (hint) {
-      hint.style.display = "block";
-      hint.textContent = "Live video is available on the laptop when its vision service is running. Detection counts can still arrive through MQTT.";
-    }
-  }
-}
 function updateVisionStatus(status) {
   const online = Boolean(status && status.online);
   const label = $("visionStatus"), dot = $("visionDot");
@@ -235,7 +187,6 @@ function updateCompass() {
   publishNav(bearing, h.heading, turn, dist, aligned, h.source);
 }
 function publishNav(bearing, heading, turn, distance, aligned, source) {
-  if (IS_LOCAL_MONITOR) return; // Avoid duplicate NAV messages; the phone publishes navigation to the ESP8266.
   if (!mqttClient || !mqttClient.connected) return;
   const now = Date.now();
   // Throttle: at most every 500ms, OR immediately if turn changed by >=2° / alignment flipped
@@ -335,8 +286,12 @@ function addHistory(lat, lon, acc, time) {
   tbody.prepend(tr); while (tbody.children.length > 10) tbody.removeChild(tbody.lastChild);
 }
 document.addEventListener("DOMContentLoaded", () => {
-  probeLocalVision();
-  setInterval(probeLocalVision, 5000);
+  const visionImage = $("visionFeed");
+  const visionHint = $("visionFeedHint");
+  if (visionImage && visionHint) {
+    visionImage.addEventListener("load", () => { visionHint.style.display = "none"; });
+    visionImage.addEventListener("error", () => { visionHint.style.display = "block"; });
+  }
   initMap(); connectMQTT(); const s = loadDestination(); if (s) { drawDestinationMarker(s.lat, s.lon); updateDestinationReadout(); }
   $("startBtn")?.addEventListener("click", startGPS);
   $("stopBtn")?.addEventListener("click", stopGPS);

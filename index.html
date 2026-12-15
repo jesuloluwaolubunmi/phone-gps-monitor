@@ -32,8 +32,8 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">ESP8266 • MQTT • GPS • COMPASS</p>
-        <h1>NoMaris Control Dashboard</h1>
-        <p class="subtitle">Laptop monitoring station • phone GPS and compass • ESP8266 • AI waste detection</p>
+        <h1>Phone GPS Monitor</h1>
+        <p class="subtitle">Live phone location, miniature compass, and microcontroller connection</p>
       </div>
       <div class="status-wrap">
         <span class="dot" id="mqttDot"></span>
@@ -43,11 +43,15 @@
 
     <section class="actions panel">
       <div>
-        <h2>Phone GPS and compass feed</h2>
-        <p id="gpsStatus" class="muted">Waiting for the phone. Open the NoMaris phone website and press Start GPS.</p>
-        <p id="compassStatus" class="muted">Compass: waiting for heading from the phone.</p>
+        <h2>GPS tracking</h2>
+        <p id="gpsStatus" class="muted">GPS tracking is stopped.</p>
+        <p id="compassStatus" class="muted">Compass: not started. Tap Enable Compass (iPhone needs permission).</p>
       </div>
-      <div class="status-wrap"><span class="dot" id="phoneFeedDot"></span><strong id="phoneFeedState">Waiting for phone</strong></div>
+      <div class="button-row">
+        <button id="startBtn" class="primary">Start GPS</button>
+        <button id="stopBtn" class="secondary" disabled>Stop GPS</button>
+        <button id="compassBtn" class="secondary">Enable Compass</button>
+      </div>
     </section>
 
     <!-- MINIATURE COMPASS -->
@@ -101,7 +105,7 @@
 
     <section class="panel map-panel">
       <div class="section-heading map-heading">
-        <div><h2>NoMaris live location</h2><p class="muted">Blue marker = robot-mounted phone GPS. Red marker = selected destination.</p></div>
+        <div><h2>Phone location</h2><p class="muted">Blue marker = phone. Red marker = destination.</p></div>
         <div class="map-actions">
           <button id="centerPhoneBtn" class="secondary small-button">📍 Center on Phone</button>
           <button id="centerDestBtn" class="secondary small-button">🎯 Center on Destination</button>
@@ -136,8 +140,8 @@
       </div>
       <div class="vision-layout">
         <div class="vision-video-wrap">
-          <img id="visionFeed" alt="NoMaris annotated live camera feed" />
-          <div class="vision-video-hint" id="visionFeedHint">Waiting for the laptop vision service. Live video is shown on the laptop dashboard.</div>
+          <img id="visionFeed" src="/video_feed" alt="NoMaris annotated live camera feed" />
+          <div class="vision-video-hint" id="visionFeedHint">Start the NoMaris Python vision server to view the live feed.</div>
         </div>
         <div class="vision-summary">
           <div class="vision-total"><span class="metric-label">Objects in latest frame</span><strong id="visionTotal">0</strong></div>
@@ -152,7 +156,7 @@
     </section>
 
     <section class="panel">
-      <div class="section-heading"><div><h2>Recent GPS readings</h2><p class="muted">Most recent 10 GPS readings received from the phone.</p></div>
+      <div class="section-heading"><div><h2>Recent GPS readings</h2><p class="muted">Most recent 10 readings received by this webpage.</p></div>
       <button id="clearBtn" class="secondary small-button">Clear history</button></div>
       <div class="table-wrap"><table><thead><tr><th>Time</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th></tr></thead>
       <tbody id="history"><tr><td colspan="4" class="empty">No readings yet.</td></tr></tbody></table></div>
@@ -161,6 +165,6 @@
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <script src="script.js?v=local1"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
