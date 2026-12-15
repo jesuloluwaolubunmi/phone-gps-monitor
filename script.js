@@ -143,6 +143,11 @@ function onOrientation(e) {
   compassHeading = smoothHeading(compassHeading, heading);
   compassSource = "Magnetometer";
   updateCompass();
+  // Immediately forward fresh compass readings to the laptop over MQTT.
+  // GPS watchPosition may not fire when the phone is stationary.
+  if (mqttClient && mqttClient.connected && currentLat !== null && currentLon !== null) {
+    publishLocationData();
+  }
 }
 function effectiveHeading() {
   if (compassHeading !== null) return { heading: compassHeading, source: "Magnetometer" };
