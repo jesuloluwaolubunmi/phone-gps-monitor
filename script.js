@@ -13,7 +13,7 @@ const NAV_TOPIC = `${BASE}/nav`; // compass turn instruction
 const VISION_DETECTIONS_TOPIC = `${BASE}/vision/detections`;
 const VISION_STATUS_TOPIC = `${BASE}/vision/status`;
 
-let mqttClient = null, watchId = null, map = null, phoneMarker = null, destMarker = null, accuracyCircle = null;
+let mqttClient = null, watchId = null, map = null, phoneMarker = null, destMarker = null, accuracyCircle = null, routeLine = null;
 let currentLat = null, currentLon = null, currentAccuracy = null;
 let destLat = null, destLon = null;
 let compassHeading = null; // magnetometer, 0-360, 0=N
@@ -73,9 +73,22 @@ function connectMQTT() {
       try { updateVisionDetections(JSON.parse(payload.toString())); } catch(e) { console.warn("Invalid vision MQTT message", e); }
     }
     if (topic === LOCATION_TOPIC && watchId === null) {
-      try { const gps = JSON.parse(payload.toString());
-        if (Number.isFinite(Number(gps.latitude))) updatePosition(Number(gps.latitude), Number(gps.longitude), Number(gps.accuracy));
-      } catch(e) {}
+      // This page is acting as the laptop monitor. Read BOTH GPS and the
+      // compass heading published by the phone on the same MQTT topic.
+      try {
+        const gps = JSON.parse(payload.toString());
+        if (Number.isFinite(Number(gps.latitude)) && Number.isFinite(Number(gps.longitude))) {
+          updatePosition(Number(gps.latitude), Number(gps.longitude), Number(gps.accuracy));
+        }
+        if (gps.headingAbsolute === true && Number.isFinite(Number(gps.heading))) {
+          compassHeading = norm360(Number(gps.heading));
+          compassSource = gps.headingSource || "Phone magnetometer";
+          updateCompass();
+        } else if (Number.isFinite(Number(gps.heading)) && gps.headingSource === "GPS heading (fallback)") {
+          gpsHeading = norm360(Number(gps.heading));
+          updateCompass();
+        }
+      } catch(e) { console.warn("Invalid phone GPS/compass message", e); }
     }
     if (topic === DESTINATION_TOPIC) {
       try { const d = JSON.parse(payload.toString());
@@ -218,7 +231,7 @@ function updatePosition(lat, lon, acc) {
   if ($("accuracy")) $("accuracy").textContent = `±${Number(acc).toFixed(1)} m`;
   if ($("lastUpdate")) $("lastUpdate").textContent = new Date().toLocaleTimeString();
   if ($("gpsStatus")) $("gpsStatus").textContent = "Receiving GPS from phone";
-  updateMap(lat, lon, acc); addHistory(lat, lon, acc, new Date().toLocaleTimeString()); updateCompass();
+  updateMap(lat, lon, acc); updateRouteLine(); addHistory(lat, lon, acc, new Date().toLocaleTimeString()); updateCompass();
 }
 function publishLocationData() {
   const h = effectiveHeading();
@@ -260,6 +273,7 @@ function publishDestination(lat, lon) {
 function clearDestination() {
   destLat = null; destLon = null; try { localStorage.removeItem("nonmaris_dest"); } catch(e) {}
   if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+  updateRouteLine();
   if ($("destLat")) $("destLat").value = ""; if ($("destLon")) $("destLon").value = "";
   updateDestinationReadout(); updateCompass();
   if (mqttClient && mqttClient.connected) mqttClient.publish(DESTINATION_TOPIC, "", { retain: true }); // empty = cleared, ESP8266 forwards DEST,CLEAR
@@ -269,7 +283,16 @@ function clearDestination() {
 function initMap() {
   map = L.map("map").setView([6.5244, 3.3792], 13);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
+  routeLine = L.polyline([], { color: "#55b6ff", weight: 4, opacity: 0.9, dashArray: "8 7" }).addTo(map);
   map.on("click", (e) => publishDestination(e.latlng.lat, e.latlng.lng));
+}
+function updateRouteLine() {
+  if (!routeLine) return;
+  if (currentLat !== null && currentLon !== null && destLat !== null && destLon !== null) {
+    routeLine.setLatLngs([[currentLat, currentLon], [destLat, destLon]]);
+  } else {
+    routeLine.setLatLngs([]);
+  }
 }
 function updateMap(lat, lon, acc) {
   if (!map) return;
@@ -283,6 +306,7 @@ function drawDestinationMarker(lat, lon) {
   if (!map) return;
   if (!destMarker) destMarker = L.marker([lat, lon], { icon: L.divIcon({ className: "dest-icon", html: "🎯", iconSize: [24, 24] }) }).addTo(map);
   else destMarker.setLatLng([lat, lon]);
+  updateRouteLine();
 }
 function addHistory(lat, lon, acc, time) {
   const tbody = $("history"); if (!tbody) return;
