@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>NoMaris | Video</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .vision-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:18px;align-items:stretch}
+    .vision-video-wrap{position:relative;min-height:320px;background:#050b14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    #visionFeed{display:block;width:100%;min-height:320px;max-height:620px;object-fit:contain}
+    .vision-video-hint{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 10px;border-radius:8px;background:#0b1220cc;color:var(--muted);font-size:.85rem;text-align:center;pointer-events:none}
+    .vision-summary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+    .vision-total{padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .vision-total strong{display:block;font-size:2rem;color:var(--accent)}
+    .vision-count-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+    .vision-count-row span{color:var(--muted)}
+    .vision-last{display:flex;flex-direction:column;gap:4px;padding-top:12px}
+    .vision-last strong{overflow-wrap:anywhere;font-size:.9rem}
+    @media(max-width:760px){.vision-layout{grid-template-columns:1fr}.vision-video-wrap,#visionFeed{min-height:220px}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="side-brand">NoMaris<span>CONTROL</span></div>
+    <nav aria-label="Main navigation">
+      <a class="side-link" href="index.html"><span>⌖</span> GPS</a>
+      <a class="side-link active" href="video.html"><span>▣</span> Video</a>
+    </nav>
+    <div class="side-footer">Autonomous water<br>surface monitoring</div>
+  </aside>
+  <main class="container page-with-sidebar">
+    <header class="topbar">
+      <div><p class="eyebrow">NONMARIS COMPUTER VISION</p><h1>Video</h1><p class="subtitle">Live camera stream and AI waste detection results.</p></div>
+      <div class="status-wrap"><span class="dot" id="mqttDot"></span><span id="mqttStatus">Connecting to broker…</span></div>
+    </header>
+    <section class="panel">
+      <div class="section-heading"><div><h2>AI Waste Detection</h2><p class="muted">Live annotated camera feed from the NoMaris vision system.</p></div>
+        <div class="vision-status-wrap"><span class="dot offline" id="visionDot"></span><strong id="visionStatus">Vision system offline</strong></div>
+      </div>
+      <div class="vision-layout">
+        <div class="vision-video-wrap"><img id="visionFeed" src="/video_feed" alt="NoMaris annotated live camera feed"><div class="vision-video-hint" id="visionFeedHint">Waiting for the local laptop camera server…</div></div>
+        <div class="vision-summary">
+          <div class="vision-total"><span class="metric-label">Objects in latest frame</span><strong id="visionTotal">0</strong></div>
+          <div class="vision-count-row"><span>Bottle</span><strong id="countBottle">0</strong></div>
+          <div class="vision-count-row"><span>Nylon waste</span><strong id="countNylon">0</strong></div>
+          <div class="vision-count-row"><span>Leaf</span><strong id="countLeaf">0</strong></div>
+          <div class="vision-last"><span class="metric-label">Latest detection</span><strong id="visionLatest">Waiting for detections</strong></div>
+          <div class="vision-last"><span class="metric-label">Last update</span><strong id="visionUpdated">—</strong></div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:14px">The camera stream comes from the laptop's local vision server. Detection summaries are received through MQTT.</p>
+    </section>
+    <footer><p>NoMaris AI waste detection • Classes: bottle, nylon waste and leaf.</p></footer>
+  </main>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="video.js?v=gps-video-tabs-1"></script>
+</body>
+</html>

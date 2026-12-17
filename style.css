@@ -130,3 +130,28 @@ footer { color: var(--muted); font-size: .78rem; line-height: 1.5; padding: 8px 
 .vision-last strong { overflow-wrap:anywhere; font-size:.9rem; }
 .vision-footnote { margin-top:12px; }
 @media (max-width:760px) { .vision-layout { grid-template-columns:1fr; } .vision-video-wrap, #visionFeed { min-height:210px; } }
+
+/* NoMaris two-page side navigation */
+body { padding-left: 220px; }
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: 200px; padding: 26px 14px;
+  background: #0e1929; border-right: 1px solid var(--line); z-index: 20;
+  display: flex; flex-direction: column; gap: 34px;
+}
+.side-brand { color: var(--text); font-size: 1.35rem; font-weight: 850; letter-spacing: -.03em; padding: 0 12px; }
+.side-brand span { display:block; margin-top:3px; color:var(--accent); font-size:.62rem; letter-spacing:.2em; }
+.sidebar nav { display:flex; flex-direction:column; gap:8px; }
+.side-link { display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:10px; color:var(--muted); text-decoration:none; font-weight:700; border:1px solid transparent; }
+.side-link span { width:20px; text-align:center; font-size:1.15rem; }
+.side-link:hover,.side-link.active { color:var(--text); background:var(--panel2); border-color:var(--line); }
+.side-link.active { box-shadow:inset 3px 0 0 var(--accent); }
+.side-footer { margin-top:auto; padding:12px; color:#71839b; font-size:.75rem; line-height:1.5; }
+.page-with-sidebar { width:min(1100px, calc(100% - 48px)); }
+@media(max-width:760px) {
+  body { padding-left:0; padding-bottom:76px; }
+  .sidebar { inset:auto 0 0 0; width:auto; height:66px; padding:7px 12px; border-right:0; border-top:1px solid var(--line); flex-direction:row; align-items:center; justify-content:center; gap:8px; }
+  .side-brand,.side-footer { display:none; }
+  .sidebar nav { width:100%; max-width:420px; flex-direction:row; gap:10px; }
+  .side-link { flex:1; justify-content:center; padding:10px; }
+  .page-with-sidebar { width:94%; }
+}

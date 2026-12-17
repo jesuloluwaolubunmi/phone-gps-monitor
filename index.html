@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
-  <title>Phone GPS Monitor - NONMARIS Compass</title>
+  <title>NoMaris | GPS</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -28,12 +28,20 @@
   </style>
 </head>
 <body>
-  <main class="container">
+  <aside class="sidebar">
+    <div class="side-brand">NoMaris<span>CONTROL</span></div>
+    <nav aria-label="Main navigation">
+      <a class="side-link active" href="index.html"><span>⌖</span> GPS</a>
+      <a class="side-link" href="video.html"><span>▣</span> Video</a>
+    </nav>
+    <div class="side-footer">Autonomous water<br>surface monitoring</div>
+  </aside>
+  <main class="container page-with-sidebar">
     <header class="topbar">
       <div>
-        <p class="eyebrow">ESP8266 • MQTT • GPS • COMPASS</p>
-        <h1>Phone GPS Monitor</h1>
-        <p class="subtitle">Live phone location, miniature compass, and microcontroller connection</p>
+        <p class="eyebrow">NONMARIS CONTROL SYSTEM</p>
+        <h1>NoMaris Dashboard</h1>
+        <p class="subtitle">GPS tracking, compass navigation and microcontroller connection</p>
       </div>
       <div class="status-wrap">
         <span class="dot" id="mqttDot"></span>
@@ -129,32 +137,6 @@
     </section>
 
 
-    <!-- NONMARIS COMPUTER VISION -->
-    <section class="panel vision-panel">
-      <div class="section-heading">
-        <div>
-          <h2>AI Waste Detection</h2>
-          <p class="muted">Live camera feed and YOLO detections from the NoMaris vision system.</p>
-        </div>
-        <div class="vision-status-wrap"><span class="dot offline" id="visionDot"></span><strong id="visionStatus">Vision system offline</strong></div>
-      </div>
-      <div class="vision-layout">
-        <div class="vision-video-wrap">
-          <img id="visionFeed" src="/video_feed" alt="NoMaris annotated live camera feed" />
-          <div class="vision-video-hint" id="visionFeedHint">Start the NoMaris Python vision server to view the live feed.</div>
-        </div>
-        <div class="vision-summary">
-          <div class="vision-total"><span class="metric-label">Objects in latest frame</span><strong id="visionTotal">0</strong></div>
-          <div class="vision-count-row"><span>Bottle</span><strong id="countBottle">0</strong></div>
-          <div class="vision-count-row"><span>Nylon waste</span><strong id="countNylon">0</strong></div>
-          <div class="vision-count-row"><span>Leaf</span><strong id="countLeaf">0</strong></div>
-          <div class="vision-last"><span class="metric-label">Latest detection</span><strong id="visionLatest">Waiting for detections</strong></div>
-          <div class="vision-last"><span class="metric-label">Last update</span><strong id="visionUpdated">—</strong></div>
-        </div>
-      </div>
-      <p class="small muted vision-footnote">Video is streamed directly from the laptop. MQTT carries detection summaries only.</p>
-    </section>
-
     <section class="panel">
       <div class="section-heading"><div><h2>Recent GPS readings</h2><p class="muted">Most recent 10 readings received by this webpage.</p></div>
       <button id="clearBtn" class="secondary small-button">Clear history</button></div>
@@ -165,6 +147,6 @@
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <script src="script.js?v=shared-compass-line-2"></script>
+  <script src="script.js?v=gps-video-tabs-1"></script>
 </body>
 </html>
